@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeslaMR - TAM Calculator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #ffffff;
+    color: #1a1a1a;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .slide {
+    width: 1280px;
+    min-height: 720px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    padding: 32px 60px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #1a1a1a;
+  }
+
+  .header .subtitle {
+    font-size: 13px;
+    color: #666;
+    margin-top: 2px;
+  }
+
+  .header .logo img { height: 38px; }
+
+  .main {
+    display: flex;
+    padding: 20px 60px 16px;
+    gap: 40px;
+    flex: 1;
+  }
+
+  /* Left: Sliders */
+  .controls {
+    flex: 0 0 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .control-group {
+    background: #f9f9f9;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .control-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+  }
+
+  .control-group label span.val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0066cc;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #ddd;
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #0066cc;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  .control-hint {
+    font-size: 10px;
+    color: #aaa;
+    margin-top: 4px;
+  }
+
+  /* Right: Results */
+  .results {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .result-card {
+    border-left: 4px solid;
+    padding: 14px 20px;
+    background: #fafafa;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .result-card.tam { border-color: rgba(0, 102, 204, 0.3); }
+  .result-card.sam { border-color: rgba(0, 102, 204, 0.55); }
+  .result-card.som { border-color: rgba(0, 102, 204, 0.85); }
+
+  .result-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 2px;
+  }
+
+  .result-amount {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 2px;
+  }
+
+  .result-card.tam .result-amount { color: rgba(0, 102, 204, 0.55); }
+  .result-card.sam .result-amount { color: rgba(0, 102, 204, 0.7); }
+  .result-card.som .result-amount { color: #0066cc; }
+
+  .result-desc {
+    font-size: 11.5px;
+    color: #888;
+    line-height: 1.4;
+  }
+
+  /* Bottom stats */
+  .stats-bar {
+    display: flex;
+    background: #f8f8f8;
+    padding: 12px 60px;
+    border-top: 1px solid #e8e8e8;
+    gap: 1px;
+  }
+
+  .stat {
+    flex: 1;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0066cc;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: #999;
+    margin-top: 1px;
+  }
+
+  .source {
+    font-size: 9px;
+    color: #ccc;
+    padding: 6px 60px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="slide">
+  <div class="header">
+    <div>
+      <h1>TAM Calculator</h1>
+      <div class="subtitle">MRI Technologist Training &amp; Education -- Interactive Model</div>
+    </div>
+    <div class="logo">
+      <img src="data:image/png;base64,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" alt="Tesla MR Institute">
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="controls">
+      <div class="control-group">
+        <label>Total Imaging Tech Openings / Year (BLS) <span class="val" id="v-openings">15,400</span></label>
+        <input type="range" id="s-openings" min="10000" max="25000" step="100" value="15400">
+        <div class="control-hint">BLS projects 15,400/yr for radiologic + MRI techs (2024-34)</div>
+      </div>
+
+      <div class="control-group">
+        <label>MRI-Specific Share <span class="val" id="v-mri-share">16%</span></label>
+        <input type="range" id="s-mri-share" min="5" max="40" step="1" value="16">
+        <div class="control-hint">MRI techs are ~44,100 of 272,000 total (16%)</div>
+      </div>
+
+      <div class="control-group">
+        <label>Avg. Training Cost per Student <span class="val" id="v-cost">$10,000</span></label>
+        <input type="range" id="s-cost" min="5000" max="20000" step="500" value="10000">
+        <div class="control-hint">Range: $5K (certificate) to $20K (associate degree)</div>
+      </div>
+
+      <div class="control-group">
+        <label>SAM Capture (% of TAM) <span class="val" id="v-sam-pct">40%</span></label>
+        <input type="range" id="s-sam-pct" min="10" max="80" step="5" value="40">
+        <div class="control-hint">Online-accessible, non-geographic-constrained segments</div>
+      </div>
+
+      <div class="control-group">
+        <label>SOM Market Share (% of SAM) <span class="val" id="v-som-pct">8%</span></label>
+        <input type="range" id="s-som-pct" min="1" max="25" step="1" value="8">
+        <div class="control-hint">3-5 year achievable market share</div>
+      </div>
+
+      <div class="control-group">
+        <label>BLS Growth Rate (10-yr) <span class="val" id="v-growth">5%</span></label>
+        <input type="range" id="s-growth" min="1" max="15" step="1" value="5">
+        <div class="control-hint">BLS projects 5%; structural shortages may push higher</div>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="result-card tam">
+        <div class="result-label">Total Addressable Market</div>
+        <div class="result-amount" id="r-tam">$154M / yr</div>
+        <div class="result-desc" id="d-tam">15,400 openings x $10,000 avg. training cost</div>
+      </div>
+
+      <div class="result-card sam">
+        <div class="result-label">Serviceable Addressable Market</div>
+        <div class="result-amount" id="r-sam">$61.6M / yr</div>
+        <div class="result-desc" id="d-sam">MRI-specific + online-accessible + cross-training segments</div>
+      </div>
+
+      <div class="result-card som">
+        <div class="result-label">Serviceable Obtainable Market</div>
+        <div class="result-amount" id="r-som">$4.9M / yr</div>
+        <div class="result-desc" id="d-som">3-5 year target at current growth trajectory</div>
+      </div>
+
+      <div class="result-card" style="border-color: #e0e0e0; background: #fff;">
+        <div class="result-label">Current Position</div>
+        <div class="result-amount" style="color: #22c55e;">$2.1M ARR</div>
+        <div class="result-desc">284 students, 48% YoY growth, ARMRIT-accredited</div>
+      </div>
+
+      <div class="result-card" style="border-color: #e0e0e0; background: #fff;">
+        <div class="result-label">MRI Openings / Year (Derived)</div>
+        <div class="result-amount" style="color: #666; font-size: 22px;" id="r-mri-openings">~2,464</div>
+        <div class="result-desc" id="d-mri-openings">Only 17 ARMRIT-accredited programs serve this demand nationally</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value">44,100</div>
+      <div class="stat-label">MRI Tech Jobs (2024)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-growth">5%</div>
+      <div class="stat-label">BLS Growth 2024-34</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-openings">~2,464</div>
+      <div class="stat-label">MRI Openings / Year</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">17</div>
+      <div class="stat-label">ARMRIT Programs (US)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">48%</div>
+      <div class="stat-label">TeslaMR YoY Growth</div>
+    </div>
+  </div>
+
+  <div class="source">Sources: U.S. Bureau of Labor Statistics (OOH 2024-34), ARMRIT COA, TeslaMR internal data (Jan 2026)</div>
+</div>
+
+<script>
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + (n / 1000).toFixed(0) + 'K';
+  return '$' + n.toFixed(0);
+}
+
+function fmtN(n) {
+  return n.toLocaleString('en-US');
+}
+
+function update() {
+  const openings = +document.getElementById('s-openings').value;
+  const mriShare = +document.getElementById('s-mri-share').value / 100;
+  const cost = +document.getElementById('s-cost').value;
+  const samPct = +document.getElementById('s-sam-pct').value / 100;
+  const somPct = +document.getElementById('s-som-pct').value / 100;
+  const growth = +document.getElementById('s-growth').value;
+
+  const tam = openings * cost;
+  const sam = tam * samPct;
+  const som = sam * somPct;
+  const mriOpenings = Math.round(openings * mriShare);
+
+  // Update value labels
+  document.getElementById('v-openings').textContent = fmtN(openings);
+  document.getElementById('v-mri-share').textContent = (mriShare * 100).toFixed(0) + '%';
+  document.getElementById('v-cost').textContent = '$' + fmtN(cost);
+  document.getElementById('v-sam-pct').textContent = (samPct * 100).toFixed(0) + '%';
+  document.getElementById('v-som-pct').textContent = (somPct * 100).toFixed(0) + '%';
+  document.getElementById('v-growth').textContent = growth + '%';
+
+  // Update results
+  document.getElementById('r-tam').textContent = fmt(tam) + ' / yr';
+  document.getElementById('d-tam').textContent = fmtN(openings) + ' openings x $' + fmtN(cost) + ' avg. training cost';
+
+  document.getElementById('r-sam').textContent = fmt(sam) + ' / yr';
+
+  document.getElementById('r-som').textContent = fmt(som) + ' / yr';
+
+  document.getElementById('r-mri-openings').textContent = '~' + fmtN(mriOpenings);
+
+  // Bottom stats
+  document.getElementById('stat-growth').textContent = growth + '%';
+  document.getElementById('stat-openings').textContent = '~' + fmtN(mriOpenings);
+}
+
+document.querySelectorAll('input[type="range"]').forEach(el => {
+  el.addEventListener('input', update);
+});
+
+update();
+</script>
+
+</body>
+</html>
